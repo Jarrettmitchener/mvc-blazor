@@ -1,0 +1,130 @@
+<div class="position-relative" style="max-width: 500px;">
+
+    <div class="form-control d-flex flex-wrap align-items-center gap-1"
+         style="min-height: 42px; cursor: text;"
+         @onclick="OpenDropdown">
+
+        @foreach (var item in selectedItems)
+        {
+            <span class="badge bg-primary d-flex align-items-center gap-1" style="font-weight: 400;">
+                @item.Name
+                <span style="cursor: pointer;" @onclick="@(() => RemoveItem(item))" @onclick:stopPropagation="true">&times;</span>
+            </span>
+        }
+
+        <input class="border-0 flex-grow-1"
+               style="outline: none; min-width: 120px;"
+               placeholder="@(selectedItems.Any() ? "" : "Search for countries...")"
+               value="@searchText"
+               @oninput="OnInput"
+               @onfocusin="OpenDropdown"
+               autocomplete="off" />
+    </div>
+
+    @if (isOpen)
+    {
+        <div class="position-fixed top-0 start-0 w-100 h-100" style="z-index: 1040;" @onclick="CloseDropdown"></div>
+
+        <div class="dropdown-menu d-block w-100 shadow-sm position-absolute" style="max-height: 250px; overflow-y: auto; z-index: 1050;">
+            @if (FilteredItems.Any())
+            {
+                @foreach (var item in FilteredItems)
+                {
+                    var isSelected = selectedItems.Contains(item);
+                    <button type="button"
+                            class="dropdown-item d-flex justify-content-between align-items-center py-2 @(isSelected ? "active" : "")"
+                            @onclick="@(() => ToggleItem(item))">
+                        <div>
+                            <div class="fw-bold">@item.Name</div>
+                            <div class="small text-muted @(isSelected ? "text-white-50" : "")">
+                                @item.AreaCode &middot; @item.Timezone
+                            </div>
+                        </div>
+                        @if (isSelected)
+                        {
+                            <span>&#10003;</span>
+                        }
+                    </button>
+                }
+            }
+            else
+            {
+                <span class="dropdown-item-text text-muted">No matches found</span>
+            }
+        </div>
+    }
+
+</div>
+
+@if (selectedItems.Any())
+{
+    <p class="mt-3 text-muted">@selectedItems.Count selected: @string.Join(", ", selectedItems.Select(i => i.Name))</p>
+}
+
+@code {
+    private bool isOpen = false;
+    private string searchText = "";
+    private List<CountryItem> selectedItems = new();
+
+    private List<CountryItem> countries = new()
+    {
+        new() { Id = 1, Name = "United States",  AreaCode = "+1",  Timezone = "UTC-5 to UTC-10" },
+        new() { Id = 2, Name = "United Kingdom", AreaCode = "+44", Timezone = "UTC+0" },
+        new() { Id = 3, Name = "Germany",        AreaCode = "+49", Timezone = "UTC+1" },
+        new() { Id = 4, Name = "France",         AreaCode = "+33", Timezone = "UTC+1" },
+        new() { Id = 5, Name = "Japan",          AreaCode = "+81", Timezone = "UTC+9" },
+        new() { Id = 6, Name = "Australia",      AreaCode = "+61", Timezone = "UTC+8 to UTC+11" },
+        new() { Id = 7, Name = "Canada",         AreaCode = "+1",  Timezone = "UTC-3.5 to UTC-8" },
+        new() { Id = 8, Name = "Brazil",         AreaCode = "+55", Timezone = "UTC-2 to UTC-5" },
+    };
+
+    private List<CountryItem> FilteredItems =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? countries
+            : countries
+                .Where(c => c.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+    private void OpenDropdown()
+    {
+        isOpen = true;
+    }
+
+    private void CloseDropdown()
+    {
+        isOpen = false;
+    }
+
+    private void OnInput(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? "";
+        isOpen = true;
+    }
+
+    private void ToggleItem(CountryItem item)
+    {
+        if (selectedItems.Contains(item))
+        {
+            selectedItems.Remove(item);
+        }
+        else
+        {
+            selectedItems.Add(item);
+        }
+        searchText = "";
+        // Dropdown stays open after selecting, so the user can pick more items
+    }
+
+    private void RemoveItem(CountryItem item)
+    {
+        selectedItems.Remove(item);
+    }
+
+    public class CountryItem
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string AreaCode { get; set; } = string.Empty;
+        public string Timezone { get; set; } = string.Empty;
+    }
+}

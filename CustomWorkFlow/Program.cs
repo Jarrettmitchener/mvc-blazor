@@ -1,23 +1,14 @@
 using CustomWorkFlow.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Blazorise;
-using Blazorise.Bootstrap5;
-using Blazorise.Icons.FontAwesome;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddServerSideBlazor();
-
-builder.Services
-    .AddBlazorise(options =>
-    {
-        options.Immediate = true; // updates bound value on every keystroke, not just on blur
-    })
-    .AddBootstrap5Providers()
-    .AddFontAwesomeIcons();
+builder.Services.AddBlazorBootstrap();
 
 var connectionString = builder.Configuration.GetConnectionString("dev");
 
